@@ -1,0 +1,25 @@
+# Browser Speed Benchmark - Seznam URL pro testování
+#
+# FORMÁT: Jeden URL na řádek (bez https://)
+# - Řádky začínající # jsou komentáře
+# - Prázdné řádky jsou ignorovány
+# - URL může být s nebo bez www. (script zkusí obě varianty)
+#
+# PŘÍKLADY:
+# thechive.com
+# salon.com
+# nydailynews.com
+# crooksandliars.com
+# ghostery.com
+# www.bbc.com
+#
+# POUŽITÍ:
+# 1. Přidej URL zde (jeden na řádek)
+# 2. V menu vyber volbu "5. Načíst URL ze souboru url.csv"
+# 3. Zvol počet sub-stránek (1/5/10/20/50/all)
+# 4. Script automaticky najde a otestuje všechny URL
+#
+# ============================================================
+# TVOJE URL PRO TESTOVÁNÍ (odkomentuj nebo přidej vlastní):
+# ============================================================
+

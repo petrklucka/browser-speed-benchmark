@@ -1,0 +1,24 @@
+{
+  "name": "browser-speed-benchmark",
+  "version": "1.0.0",
+  "description": "Chrome vs Edge performance benchmark using Playwright",
+  "type": "module",
+  "main": "benchmark.js",
+  "scripts": {
+    "test": "node benchmark.js",
+    "test:headed": "node benchmark.js --headed",
+    "install-browsers": "npx playwright install chrome msedge"
+  },
+  "keywords": [
+    "benchmark",
+    "chrome",
+    "edge",
+    "playwright",
+    "performance"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}
