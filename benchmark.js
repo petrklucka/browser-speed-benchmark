@@ -142,6 +142,73 @@ function generateFilename(websites) {
   }
 }
 
+// Helper: Generate CSV from results for spreadsheet analysis
+function generateCsv(results) {
+  const headers = [
+    'Browser', 'Page', 'URL',
+    'Page Load (ms)', 'Browser Launch (ms)', 'Total (ms)',
+    'TTFB (ms)', 'DOM Content Loaded (ms)', 'Load Complete (ms)',
+    'LCP (ms)', 'CLS',
+    'HTTP Requests', 'Domains', 'Total Size (MB)',
+    'JS Count', 'JS Size (bytes)', 'CSS Count', 'CSS Size (bytes)',
+    'Image Count', 'Image Size (bytes)', 'Font Count', 'Font Size (bytes)',
+    'DOM Elements', 'Links', 'Images (DOM)',
+    'Cookies', 'Third-Party Cookies', 'Trackers',
+    'Score', 'Grade'
+  ];
+
+  const escapeCsv = (val) => {
+    const str = String(val ?? '');
+    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const rows = [headers.map(escapeCsv).join(',')];
+
+  for (const [browserKey, data] of Object.entries(results)) {
+    for (const test of data.tests) {
+      if (test.error) continue;
+      const row = [
+        data.name,
+        test.name,
+        test.url,
+        test.timing.pageLoad,
+        test.timing.browserLaunch,
+        test.timing.total,
+        test.performance?.ttfb ?? '',
+        test.performance?.domContentLoaded ?? '',
+        test.performance?.loadComplete ?? '',
+        test.webVitals?.lcp ?? '',
+        test.webVitals?.cls ?? '',
+        test.network.requests,
+        test.network.domains,
+        test.network.totalSizeMB,
+        test.breakdown?.javascript?.count ?? '',
+        test.breakdown?.javascript?.size ?? '',
+        test.breakdown?.css?.count ?? '',
+        test.breakdown?.css?.size ?? '',
+        test.breakdown?.image?.count ?? '',
+        test.breakdown?.image?.size ?? '',
+        test.breakdown?.font?.count ?? '',
+        test.breakdown?.font?.size ?? '',
+        test.dom?.elements ?? '',
+        test.dom?.links ?? '',
+        test.dom?.images ?? '',
+        test.privacy?.cookies ?? '',
+        test.privacy?.thirdPartyCookies ?? '',
+        test.privacy?.trackers?.length ?? 0,
+        test.score?.total ?? '',
+        test.score?.grade ?? '',
+      ];
+      rows.push(row.map(escapeCsv).join(','));
+    }
+  }
+
+  return rows.join('\n') + '\n';
+}
+
 // ============================================================================
 // TRACKER DATABÁZE - Dynamické načítání z Disconnect.me
 // ============================================================================
@@ -3091,7 +3158,13 @@ async function runBenchmark() {
 
   const filename = generateFilename(websites);
   fs.writeFileSync(filename, JSON.stringify(outputData, null, 2));
-  console.log(`💾 Výsledky uloženy do: ${filename}\n`);
+  console.log(`💾 Výsledky uloženy do: ${filename}`);
+
+  // Export results to CSV for spreadsheet analysis
+  const csvFilename = filename.replace(/\.json$/, '.csv');
+  const csvContent = generateCsv(results);
+  fs.writeFileSync(csvFilename, csvContent);
+  console.log(`📊 CSV export uložen do: ${csvFilename}\n`);
 
   // Wait for user input before returning to menu
   const rl = createInterface();
